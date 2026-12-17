@@ -1,4 +1,11 @@
+import os
 from pathlib import Path
+
+from dotenv import load_dotenv
+from llama_index.core import Settings, VectorStoreIndex
+from llama_index.embeddings.ollama import OllamaEmbedding
+from llama_index.vector_stores.postgres import PGVectorStore
+from pydantic import BaseModel
 
 PROJECT_DIR = Path(__file__).parent
 ENV_FILE = PROJECT_DIR / ".env"
@@ -7,9 +14,53 @@ TEST_FILE = PROJECT_DIR / "test_set.json"
 EMBED_MODEL = "nomic-embed-text"
 OLLAMA_URL = "http://localhost:11434"
 EMBED_DIM = 768
+CONTEXT_MODEL = "llama3.2:3b"
 TABLE = "chunks"
 CHUNK_TOKENS = 80
 OVERLAP_TOKENS = 20
 MODEL = "gpt-4.1-mini"
 K = 3
-MIN_SCORE = 0.68
+MIN_SCORE = 0.70
+
+
+class PgConfig(BaseModel):
+    """Postgres connection settings read from .env."""
+    host: str
+    port: str
+    user: str
+    password: str
+    database: str
+
+
+def pg_config() -> PgConfig:
+    """Load .env and return the Postgres connection settings."""
+    _ = load_dotenv(ENV_FILE)
+    return PgConfig(
+        host=os.environ["PG_HOST"],
+        port=os.environ["PG_PORT"],
+        user=os.environ["PG_USER"],
+        password=os.environ["PG_PASSWORD"],
+        database=os.environ["PG_DB"])
+
+
+def make_index() -> VectorStoreIndex:
+    """Set the Ollama embedder, disable the LlamaIndex LLM, and connect the index to Postgres."""
+    Settings.embed_model = OllamaEmbedding(
+        model_name=EMBED_MODEL,
+        base_url=OLLAMA_URL,
+        text_instruction="search_document:",
+        query_instruction="search_query:")
+    Settings.llm = None
+    pg = pg_config()
+    store = PGVectorStore.from_params(
+        host=pg.host,
+        port=pg.port,
+        user=pg.user,
+        password=pg.password,
+        database=pg.database,
+        table_name=TABLE,
+        embed_dim=EMBED_DIM)
+    return VectorStoreIndex.from_vector_store(store)
+
+
+
