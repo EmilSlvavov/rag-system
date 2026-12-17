@@ -1,0 +1,12 @@
+# secrets
+.env
+
+# Python generated files
+__pycache__/
+*.pyc
+
+# virtual environment
+.venv/
+
+# chat history (Lesson 30 memory, if saved to a file)
+chat_history.json

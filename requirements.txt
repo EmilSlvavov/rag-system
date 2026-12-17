@@ -1,0 +1,6 @@
+llama-index-core
+llama-index-embeddings-ollama
+llama-index-vector-stores-postgres
+openai
+python-dotenv
+pypdf

@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {"question": "How much do I get back for meals on a work trip?", "source": "travel_policy.pdf (page 2)", "must_contain": ["25"]},
+    {"question": "Can I fly business class on a four hour flight?", "source": "travel_policy.pdf (page 2)", "must_contain": ["hours"]},
+    {"question": "How much can a hotel in Paris cost per night?", "source": "travel_policy.pdf (page 1)", "must_contain": ["160"]},
+    {"question": "Who has to approve a work trip?", "source": "travel_policy.pdf (page 1)", "must_contain": ["team lead"]},
+    {"question": "What does error E2 on the coffee machine mean?", "source": "coffee_machine.pdf (page 3)", "must_contain": ["grounds"]},
+    {"question": "How often should the coffee machine be descaled?", "source": "coffee_machine.pdf (page 2)", "must_contain": ["month"]},
+    {"question": "Why should I not use hot water in the coffee machine?", "source": "coffee_machine.pdf (page 1)", "must_contain": ["pump"]},
+    {"question": "Can a list be used as a dictionary key?", "source": "python_notes.txt", "must_contain": ["immutable"]},
+    {"question": "What is the CEO's phone number?", "source": null, "must_contain": []},
+    {"question": "How many vacation days do employees get?", "source": null, "must_contain": []}
+  ]
+}

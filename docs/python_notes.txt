@@ -1,0 +1,11 @@
+Python Notes
+
+Tuples are immutable: once a tuple is created, you cannot add, remove or replace its items. Use them for fixed groups of values, like a point (x, y).
+
+Lists are mutable. You can append, insert, remove and replace items. A list keeps the order in which you added the items.
+
+A dictionary maps keys to values. Looking up a key is fast, no matter how many keys there are. Keys must be immutable, which is why a list cannot be a key but a tuple can.
+
+An f-string puts values into text: f"{name} is {age}". Add a format after a colon, like {price:.2f} for two decimals.
+
+A virtual environment keeps the packages of one project apart from the others. Create it with python -m venv .venv, activate it, and then install packages with pip.
