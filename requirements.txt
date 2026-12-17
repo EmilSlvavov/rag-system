@@ -4,3 +4,4 @@ llama-index-vector-stores-postgres
 openai
 python-dotenv
 pypdf
+types-psycopg2
