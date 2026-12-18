@@ -9,6 +9,8 @@
     {"question": "Why should I not use hot water in the coffee machine?", "source": "coffee_machine.pdf (page 1)", "must_contain": ["pump"]},
     {"question": "Can a list be used as a dictionary key?", "source": "python_notes.txt", "must_contain": ["immutable"]},
     {"question": "What is the CEO's phone number?", "source": null, "must_contain": []},
-    {"question": "How many vacation days do employees get?", "source": null, "must_contain": []}
+    {"question": "How many vacation days do employees get?", "source": null, "must_contain": []},
+    {"question": "What does E5 mean?", "source": "coffee_machine.pdf (page 3)", "must_contain": ["hot"]},
+    {"question": "What is extension 4410 for?", "source": "coffee_machine.pdf (page 3)", "must_contain": ["facility"]}
   ]
 }

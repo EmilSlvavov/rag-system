@@ -21,7 +21,11 @@ OVERLAP_TOKENS = 20
 MODEL = "gpt-4.1-mini"
 K = 3
 MIN_SCORE = 0.70
-
+CANDIDATES = 5
+RRF_K = 60
+BM25_K1 = 1.5
+BM25_B = 0.75
+MIN_KEYWORD = 2.5
 
 class PgConfig(BaseModel):
     """Postgres connection settings read from .env."""

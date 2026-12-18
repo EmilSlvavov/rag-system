@@ -3,7 +3,7 @@ import hashlib
 import psycopg2
 from llama_index.core import VectorStoreIndex
 from llama_index.core.node_parser import SentenceSplitter
-from llama_index.core.schema import BaseNode, Document
+from llama_index.core.schema import BaseNode, Document, TextNode
 
 from config import CHUNK_TOKENS, OVERLAP_TOKENS, TABLE, pg_config
 from context import add_context, local_client
@@ -53,3 +53,22 @@ def sync(index: VectorStoreIndex, nodes: list[BaseNode], pages: dict[str, str]) 
     if stale:
         index.vector_store.delete_nodes(node_ids=list(stale))
     return len(new), len(stale)
+
+
+def load_chunks() -> list[TextNode]:
+    """Load every stored chunk from Postgres, keeping only source and context metadata."""
+    pg = pg_config()
+    with psycopg2.connect(
+        host=pg.host,
+        port=pg.port,
+        user=pg.user,
+        password=pg.password,
+        dbname=pg.database) as conn, conn.cursor() as cur:
+            cur.execute(f"Select node_id, text, metadata_ From data_{TABLE}")
+            rows: list[tuple[str, str, dict[str, str]]] = cur.fetchall()
+    return [
+        TextNode(
+            id_=node_id,
+            text=text,
+            metadata={"source": meta["source"], "context": meta.get("context", "")})
+        for node_id, text, meta in rows]
