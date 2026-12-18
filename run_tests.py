@@ -23,12 +23,12 @@ def main() -> None:
     _ = load_dotenv(ENV_FILE)
     cases = load_cases(TEST_FILE)
     followup_cases = load_followups(FOLLOWUP_FILE)
-    index, chunks = prepare()
+    index, keywords = prepare()
     try:
         client = OpenAI(timeout=30)
         results: list[CaseResult] = []
         for case in cases:
-            answer = ask(client, index, chunks, case.question)
+            answer = ask(client, index, keywords, case.question)
             result = CaseResult(
                 question=case.question,
                 hit=retrieval_hit(case, answer.sources),
@@ -44,7 +44,7 @@ def main() -> None:
         followups: list[CaseResult] = []
         for case in followup_cases:
             standalone = rewrite_question(client, case.history, case.question)
-            answer = ask(client, index, chunks, standalone)
+            answer = ask(client, index, keywords, standalone)
             result = CaseResult(
                 question=case.question,
                 hit=retrieval_hit(case, answer.sources),

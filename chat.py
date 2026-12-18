@@ -11,7 +11,7 @@ from memory import Turn, load_history, rewrite_question, save_history
 def main() -> None:
     """Chat about the documents; follow-ups are rewritten and the history survives restarts."""
     _ = load_dotenv(ENV_FILE)
-    index, chunks = prepare()
+    index, keywords = prepare()
     client = OpenAI(timeout=30)
     turns = load_history(HISTORY_FILE)
     print(f"Ask about your documents ({len(turns)} earlier turns loaded). Commands: reset, quit.")
@@ -33,7 +33,7 @@ def main() -> None:
             standalone = rewrite_question(client, turns, question)
             if standalone != question:
                 print(f"(searching for: {standalone})")
-            answer = ask(client, index, chunks, standalone)
+            answer = ask(client, index, keywords, standalone)
         except openai.OpenAIError as e:
             print(f"Error: {e}")
             continue

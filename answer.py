@@ -1,10 +1,10 @@
 from llama_index.core import VectorStoreIndex
-from llama_index.core.schema import NodeWithScore, TextNode
+from llama_index.core.schema import NodeWithScore
 from openai import OpenAI
 from pydantic import BaseModel
 
 from config import CANDIDATES, MIN_KEYWORD, MIN_SCORE, MODEL, K
-from hybrid import keyword_search, rrf
+from hybrid import KeywordIndex, keyword_search, rrf
 
 NO_ANSWER = "I don't know based on the documents."
 RULES = """You answer questions about the user's documents.
@@ -20,10 +20,10 @@ class Answer(BaseModel):
     sources: list[str]
 
 
-def retrieve(index: VectorStoreIndex, chunks: list[TextNode], question: str) -> list[NodeWithScore]:
+def retrieve(index: VectorStoreIndex, keywords: KeywordIndex, question: str) -> list[NodeWithScore]:
     """Hybrid top K: vector + BM25 merged by RRF; [] if neither search is confident."""
     vector = index.as_retriever(similarity_top_k=CANDIDATES).retrieve(question)
-    keyword = keyword_search(chunks, question)
+    keyword = keyword_search(keywords, question)
     best_vector = (vector[0].score or 0.0) if vector else 0.0
     best_keyword = (keyword[0].score or 0.0) if keyword else 0.0
     if best_vector < MIN_SCORE and best_keyword < MIN_KEYWORD:
@@ -62,9 +62,9 @@ def unique_sources(results: list[NodeWithScore]) -> list[str]:
     return sources
 
 
-def ask(client: OpenAI, index: VectorStoreIndex, chunks: list[TextNode], question: str) -> Answer:
+def ask(client: OpenAI, index: VectorStoreIndex, keywords: KeywordIndex, question: str) -> Answer:
     """Retrieve, then ask OpenAI; return NO_ANSWER without a call if nothing passed."""
-    filtered = retrieve(index, chunks, question)
+    filtered = retrieve(index, keywords, question)
     if not filtered:
         return Answer(text=NO_ANSWER, sources=[])
     response = client.responses.create(
