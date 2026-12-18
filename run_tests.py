@@ -3,13 +3,14 @@ from dotenv import load_dotenv
 from openai import OpenAI
 
 from answer import ask
-from config import DOCS_DIR, ENV_FILE, TEST_FILE, make_index
-from ingest import load_chunks, make_nodes, sync
-from loading import empty_pdfs, load_folder, to_documents
+from config import ENV_FILE, FOLLOWUP_FILE, TEST_FILE
+from ingest import prepare
+from memory import rewrite_question
 from scoring import (
     CaseResult,
     answer_ok,
     load_cases,
+    load_followups,
     result_line,
     retrieval_hit,
     summary,
@@ -17,21 +18,15 @@ from scoring import (
 
 
 def main() -> None:
-    """Sync the documents with Postgres, load chunks for keyword search, run the test set, and print the results."""
+    """Sync documents, run the test set and the follow-up set, and print both results."""
     print("=== RAG system test run ===")
     _ = load_dotenv(ENV_FILE)
     cases = load_cases(TEST_FILE)
-    for name in empty_pdfs(DOCS_DIR):
-        print(f"Skipped {name} (no text).")
-    index = make_index()
-    sections = load_folder(DOCS_DIR)
-    nodes = make_nodes(to_documents(sections))
-    added, removed = sync(index, nodes, dict(sections))
-    print(f"Chunks: {len(nodes)} ({added} added, {removed} removed)")
-    chunks = load_chunks()
-    results: list[CaseResult] = []
+    followup_cases = load_followups(FOLLOWUP_FILE)
+    index, chunks = prepare()
     try:
         client = OpenAI(timeout=30)
+        results: list[CaseResult] = []
         for case in cases:
             answer = ask(client, index, chunks, case.question)
             result = CaseResult(
@@ -43,10 +38,26 @@ def main() -> None:
             if not result.ok:
                 print(f"      got: {result.answer}")
             results.append(result)
+        print(summary(results))
+
+        print("\n=== Follow-up questions ===")
+        followups: list[CaseResult] = []
+        for case in followup_cases:
+            standalone = rewrite_question(client, case.history, case.question)
+            answer = ask(client, index, chunks, standalone)
+            result = CaseResult(
+                question=case.question,
+                hit=retrieval_hit(case, answer.sources),
+                ok=answer_ok(case, answer.text),
+                answer=answer.text)
+            print(result_line(result))
+            print(f"      rewritten: {standalone}")
+            if not result.ok:
+                print(f"      got: {result.answer}")
+            followups.append(result)
+        print(summary(followups))
     except openai.OpenAIError as e:
         print(f"Error: {e}")
-        return
-    print(summary(results))
 
 
 if __name__ == "__main__":

@@ -26,6 +26,9 @@ RRF_K = 60
 BM25_K1 = 1.5
 BM25_B = 0.75
 MIN_KEYWORD = 2.5
+FOLLOWUP_FILE = PROJECT_DIR / "followup_set.json"
+HISTORY_FILE = PROJECT_DIR / "chat_history.json"
+MAX_TURNS = 3
 
 class PgConfig(BaseModel):
     """Postgres connection settings read from .env."""

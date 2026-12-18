@@ -5,8 +5,9 @@ from llama_index.core import VectorStoreIndex
 from llama_index.core.node_parser import SentenceSplitter
 from llama_index.core.schema import BaseNode, Document, TextNode
 
-from config import CHUNK_TOKENS, OVERLAP_TOKENS, TABLE, pg_config
+from config import CHUNK_TOKENS, DOCS_DIR, OVERLAP_TOKENS, TABLE, make_index, pg_config
 from context import add_context, local_client
+from loading import empty_pdfs, load_folder, to_documents
 
 
 def content_id(source: str, text: str) -> str:
@@ -72,3 +73,15 @@ def load_chunks() -> list[TextNode]:
             text=text,
             metadata={"source": meta["source"], "context": meta.get("context", "")})
         for node_id, text, meta in rows]
+
+
+def prepare() -> tuple[VectorStoreIndex, list[TextNode]]:
+    """Sync the documents with Postgres; return the index (vector search) and all chunks (BM25)."""
+    for name in empty_pdfs(DOCS_DIR):
+        print(f"Skipped {name} (no text).")
+    index = make_index()
+    sections = load_folder(DOCS_DIR)
+    nodes = make_nodes(to_documents(sections))
+    added, removed = sync(index, nodes, dict(sections))
+    print(f"Chunks: {len(nodes)} ({added} added, {removed} removed)")
+    return index, load_chunks()

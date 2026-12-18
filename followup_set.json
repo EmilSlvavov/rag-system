@@ -1,0 +1,14 @@
+{
+  "cases": [
+    {"history": [{"question": "How much can a hotel in Paris cost per night?", "answer": "A hotel in Paris may cost at most 160 euros per night."}],
+     "question": "And in London?", "source": "travel_policy.pdf (page 1)", "must_contain": ["160"]},
+    {"history": [{"question": "What does error E2 on the coffee machine mean?", "answer": "E2 means the grounds container is full or missing."}],
+     "question": "And E5?", "source": "coffee_machine.pdf (page 3)", "must_contain": ["hot"]},
+    {"history": [{"question": "Who has to approve a work trip?", "answer": "Your team lead has to approve it."}],
+     "question": "Where do I book it?", "source": "travel_policy.pdf (page 1)", "must_contain": ["portal"]},
+    {"history": [{"question": "How often should the coffee machine be descaled?", "answer": "Descale it every month."}],
+     "question": "How do I do that?", "source": "coffee_machine.pdf (page 2)", "must_contain": ["CLEAN"]},
+    {"history": [{"question": "How much do I get back for meals on a work trip?", "answer": "Meals are paid back up to 25 euros per day."}],
+     "question": "And how many vacation days do I get?", "source": null, "must_contain": []}
+  ]
+}

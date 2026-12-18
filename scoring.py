@@ -4,6 +4,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from answer import NO_ANSWER
+from memory import Turn
 
 
 class TestCase(BaseModel):
@@ -13,6 +14,13 @@ class TestCase(BaseModel):
 
 class TestSet(BaseModel):
     cases: list[TestCase]
+
+class FollowUpCase(TestCase):
+    """A test case plus the earlier turns the question depends on."""
+    history: list[Turn]
+
+class FollowUpSet(BaseModel):
+    cases: list[FollowUpCase]
 
 class CaseResult(BaseModel):
     question: str
@@ -26,6 +34,13 @@ def load_cases(path: Path) -> list[TestCase]:
     loaded = path.read_text(encoding="utf-8")
     test_set = TestSet.model_validate_json(loaded)
     return test_set.cases
+
+
+def load_followups(path: Path) -> list[FollowUpCase]:
+    """Read follow-up test questions with their history from JSON."""
+    loaded = path.read_text(encoding="utf-8")
+    followup_set = FollowUpSet.model_validate_json(loaded)
+    return followup_set.cases
 
 
 def retrieval_hit(case: TestCase, sources: list[str]) -> bool | None:
