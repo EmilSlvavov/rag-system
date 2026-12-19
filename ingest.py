@@ -47,9 +47,11 @@ def sync(index: VectorStoreIndex, nodes: list[BaseNode], pages: dict[str, str]) 
     """Add context to new nodes and insert them, delete stale ones; return (added, removed)."""
     stored = stored_ids()
     new = [node for node in nodes if node.id_ not in stored]
-    if new:
-        add_context(local_client(), new, pages)
-        index.insert_nodes(new)
+    for start in range(0, len(new), 20):
+        batch = new[start:start + 20]
+        add_context(local_client(), batch, pages)
+        index.insert_nodes(batch)
+        print(f"{start + len(batch)}/{len(new)} chunks saved")
     current = {node.id_ for node in nodes}
     stale = stored - current
     if stale:

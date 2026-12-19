@@ -10,3 +10,5 @@ __pycache__/
 
 # chat history (Lesson 30 memory, if saved to a file)
 chat_history.json
+
+docs/fight_club_-_chuck_palahniuk.pdf
