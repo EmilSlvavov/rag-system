@@ -9,6 +9,9 @@ from pydantic import BaseModel
 
 PROJECT_DIR = Path(__file__).parent
 ENV_FILE = PROJECT_DIR / ".env"
+
+_ = load_dotenv(ENV_FILE)
+
 DOCS_DIR = PROJECT_DIR / "docs"
 TEST_FILE = PROJECT_DIR / "test_set.json"
 EMBED_MODEL = "nomic-embed-text"
@@ -30,6 +33,7 @@ MIN_KEYWORD = 2.5
 FOLLOWUP_FILE = PROJECT_DIR / "followup_set.json"
 HISTORY_FILE = PROJECT_DIR / "chat_history.json"
 MAX_TURNS = 3
+WORKERS = int(os.environ.get("WORKERS", "1"))
 
 class PgConfig(BaseModel):
     """Postgres connection settings read from .env."""
@@ -41,8 +45,7 @@ class PgConfig(BaseModel):
 
 
 def pg_config() -> PgConfig:
-    """Load .env and return the Postgres connection settings."""
-    _ = load_dotenv(ENV_FILE)
+    """Return the Postgres connection settings."""
     return PgConfig(
         host=os.environ["PG_HOST"],
         port=os.environ["PG_PORT"],
