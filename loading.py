@@ -15,25 +15,26 @@ def read_pdf_pages(path: Path) -> list[str]:
     return [page.extract_text() for page in reader.pages]
 
 
-def load_folder(folder: Path) -> list[tuple[str, str]]:
-    """Load each .txt file and PDF page in folder as (source, text)."""
-    files: list[tuple[str, str]] = []
+def find_files(folder: Path) -> dict[str, Path]:
+    """Map the name of every .txt and .pdf in folder to its path."""
+    files: dict[str, Path] = {}
     for file in sorted(folder.iterdir()):
-        if file.suffix.lower() == ".txt":
-            files.append((file.name, file.read_text(encoding="utf-8")))
-        elif file.suffix.lower() == ".pdf":
-            files.extend(
-                [(f"{file.name} (page {n})", clean_text(text)) 
-                for n, text in enumerate(read_pdf_pages(file), start=1)
-                if clean_text(text)])
+        if file.suffix.lower() == ".txt" or file.suffix.lower() == ".pdf":
+            files[file.name] = file
     return files
 
 
-def empty_pdfs(folder: Path) -> list[str]:
-    """List PDFs with no text, usually scans needing OCR."""
-    return [file.name for file in sorted(folder.iterdir())
-        if file.suffix.lower() == ".pdf"
-        and not any(page.strip() for page in read_pdf_pages(file))]
+def load_file(file: Path) -> list[tuple[str, str]]:
+    """Load one .txt file or PDF as (source, text), one per PDF page; [] if it has no text."""
+    sections: list[tuple[str, str]] = []
+    if file.suffix.lower() == ".txt":
+        sections.append((file.name, file.read_text(encoding="utf-8")))
+    if file.suffix.lower() == ".pdf":
+        sections.extend(
+            [(f"{file.name} (page {n})", clean_text(text)) 
+            for n, text in enumerate(read_pdf_pages(file), start=1)
+            if clean_text(text)])
+    return sections
 
 
 def to_documents(sections: list[tuple[str, str]]) -> list[Document]:

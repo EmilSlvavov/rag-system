@@ -16,6 +16,7 @@ OLLAMA_URL = "http://localhost:11434"
 EMBED_DIM = 768
 CONTEXT_MODEL = "llama3.2:3b"
 TABLE = "chunks"
+FILES_TABLE = f"files_{TABLE}"
 CHUNK_TOKENS = 200
 OVERLAP_TOKENS = 40
 MODEL = "gpt-4.1-mini"
