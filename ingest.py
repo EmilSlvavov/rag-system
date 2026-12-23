@@ -135,6 +135,8 @@ def prepare() -> tuple[VectorStoreIndex, KeywordIndex]:
     _ = index.vector_store.get_nodes(node_ids=["none"])
     stored = stored_files()
     found = find_files(DOCS_DIR)
+    if stored and not found:
+        raise RuntimeError(f"{DOCS_DIR} has no documents; refusing to delete everything that is stored")
     for name in stored:
         if name not in found:
             print(f"Deleted: {forget_file(index, name)} chunks from {name}")
