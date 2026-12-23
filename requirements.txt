@@ -5,3 +5,5 @@ openai
 python-dotenv
 pypdf
 types-psycopg2
+fastapi
+uvicorn

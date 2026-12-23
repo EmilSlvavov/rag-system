@@ -1,3 +1,5 @@
+from collections.abc import Iterator
+
 from llama_index.core import VectorStoreIndex
 from llama_index.core.schema import NodeWithScore
 from openai import OpenAI
@@ -76,3 +78,25 @@ def ask(client: OpenAI, index: VectorStoreIndex, keywords: KeywordIndex, questio
     text = response.output_text.strip()
     sources = [] if text == NO_ANSWER else unique_sources(filtered)
     return Answer(text=text, sources=sources)
+
+
+def ask_stream(
+        client: OpenAI, index: VectorStoreIndex, keywords: KeywordIndex, question: str) -> Iterator[Answer]:
+    """Like ask(), but yield the text piece by piece, then the sources in a last, empty-text piece."""
+    filtered = retrieve(index, keywords, question)
+    if not filtered:
+        yield Answer(text=NO_ANSWER, sources=[])
+        return
+    text = ""
+    with client.responses.stream(
+            model=MODEL,
+            instructions=RULES,
+            input=build_prompt(question, filtered),
+            temperature=0,
+            max_output_tokens=300) as stream:
+        for event in stream:
+            if event.type == "response.output_text.delta":
+                text += event.delta
+                yield Answer(text=event.delta, sources=[])
+    if text.strip() != NO_ANSWER:
+        yield Answer(text="", sources=unique_sources(filtered))
